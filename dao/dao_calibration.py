@@ -12,6 +12,8 @@ OnChainGov 校准模块
     voter_count 小 / proposal_count 少 -> 治理集中 -> 需反集中机制
 """
 import os
+import math
+from numbers import Real
 from typing import Dict, Optional
 
 
@@ -52,6 +54,22 @@ def load_calibration(parquet_path: Optional[str] = None, *, strict: bool = False
         if df.empty:
             raise ValueError('parquet 为空')
         row = df.iloc[0].to_dict()
+        if strict:
+            metrics = ("avg_votes_per_proposal", "voting_intensity", "participation_rate",
+                       "voter_count", "proposal_count")
+            available = False
+            for metric in metrics:
+                value = row.get(metric)
+                if pd.api.types.is_scalar(value) and pd.isna(value):
+                    row[metric] = None
+                    continue
+                if (isinstance(value, bool) or not isinstance(value, Real)
+                        or not math.isfinite(value) or value < 0
+                        or (metric == "participation_rate" and value > 1)):
+                    raise ValueError(f"无效的校准指标：{metric}")
+                available = True
+            if not available:
+                raise ValueError("首行缺少可用的 OnChainGov 校准指标")
     except Exception as e:
         if strict:
             raise ValueError(f"无法读取校准文件 {parquet_path}：{e}") from e
