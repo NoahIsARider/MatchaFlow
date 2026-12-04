@@ -27,17 +27,21 @@ def _level_from_value(value: Optional[float], low: float = 0.3,
     return 'medium'
 
 
-def load_calibration(parquet_path: Optional[str] = None) -> Dict:
+def load_calibration(parquet_path: Optional[str] = None, *, strict: bool = False) -> Dict:
     """
     从 OnChainGov 指标 parquet 加载校准参数。
 
     Args:
         parquet_path: 指标文件路径（participation/concentration 均可）。
-                      为 None 或文件不存在时返回默认校准。
+                      为 None 时返回默认校准。
+        strict: 指定文件无法读取时抛出错误，供 CLI 报告。
 
     Returns:
         校准字典，包含 participation_level / concentration_level / hints
     """
+    if parquet_path and strict and not os.path.isfile(parquet_path):
+        raise ValueError(f"校准文件不存在或不是普通文件：{parquet_path}")
+
     if not parquet_path or not os.path.exists(parquet_path):
         from dao.dao_config import DEFAULT_CALIBRATION
         return dict(DEFAULT_CALIBRATION)
@@ -49,6 +53,8 @@ def load_calibration(parquet_path: Optional[str] = None) -> Dict:
             raise ValueError('parquet 为空')
         row = df.iloc[0].to_dict()
     except Exception as e:
+        if strict:
+            raise ValueError(f"无法读取校准文件 {parquet_path}：{e}") from e
         from dao.dao_config import DEFAULT_CALIBRATION
         cal = dict(DEFAULT_CALIBRATION)
         cal['source'] = f'{parquet_path} (读取失败: {e})'

@@ -17,6 +17,8 @@ import sys
 import os
 from datetime import datetime
 import argparse
+import json
+import math
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -40,9 +42,29 @@ def main():
                         help='OnChainGov 指标 parquet 路径（可选，用于校准模拟参数）')
     parser.add_argument('--no-calibration', action='store_true',
                         help='强制跳过 OnChainGov 校准（使用默认参数）')
+    parser.add_argument('--check-calibration', action='store_true',
+                        help='读取校准文件并输出 JSON，不启动模拟（需要 --calibration-path）')
     parser.add_argument('--max-cycles', type=int, default=None,
                         help='执行-监控循环最大轮数（默认 5，前 2 轮 review-only）')
     args = parser.parse_args()
+
+    if args.check_calibration and (not args.calibration_path or args.no_calibration):
+        parser.error('--check-calibration 需要 --calibration-path 且不能与 --no-calibration 一起使用')
+
+    try:
+        calibration = None if args.no_calibration else load_calibration(
+            args.calibration_path, strict=True
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+
+    if args.check_calibration:
+        result = {
+            key: None if isinstance(value, float) and not math.isfinite(value) else value
+            for key, value in calibration.items()
+        }
+        print(json.dumps(result, ensure_ascii=False, indent=2, default=str, allow_nan=False))
+        return
 
     project_code = args.project_code if args.project_code else generate_project_code()
 
@@ -55,11 +77,6 @@ def main():
     else:
         print("提案构想：由 AI 自动生成")
     print("\n" + "=" * 70 + "\n")
-
-    # 加载校准（--no-calibration 或未提供路径 -> 默认）
-    calibration = None
-    if not args.no_calibration:
-        calibration = load_calibration(args.calibration_path)
 
     engine = DAOEngine(
         project_code=project_code,

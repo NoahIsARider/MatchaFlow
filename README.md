@@ -79,8 +79,8 @@ Each phase has a clear entry criteria, defined interactions between agents, and 
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/multi-agent-pm.git
-cd multi-agent-pm
+git clone https://github.com/NoahIsARider/MatchaFlow.git
+cd MatchaFlow
 
 # Create virtual environment
 python -m venv .venv
@@ -163,6 +163,15 @@ MatchaFlow also simulates **decentralized governance** — three LLM agents run 
 
 **OnChainGov calibration:** feed empirical DAO metrics into the simulation via a parquet file (e.g. `snapshot_space_a_participation.parquet` from the OnChainGov toolchain). Low participation lowers member engagement; high concentration triggers anti-concentration designs (delegation caps, quadratic voting, anti-sybil measures). Skip with `--no-calibration`.
 
+Install the optional Parquet dependencies and check the calibration before starting a model run:
+
+```bash
+uv pip install -r requirements-calibration.txt
+python dao/dao_main.py --check-calibration \
+    --calibration-path ../OnChainGov/data/indicators/snapshot_space_a_participation.parquet
+```
+
+
 > 📄 **Case study:** [docs/dao-case-study.md](docs/dao-case-study.md) — calibrated simulation
 > on real ENS DAO data (Snapshot, 90 days): effective voters ≈ 8.9 / 124 (Gini 0.897),
 > a low-participation counterfactual that fails quorum and is rejected, and a
@@ -179,7 +188,7 @@ python3 dao/dao_main.py --proposal-idea "Introduce delegated voting to raise par
 
 # Calibrated with real OnChainGov metrics
 python3 dao/dao_main.py --proposal-idea "Introduce delegated voting" \
-    --calibration-path ../onchaingov/data/indicators/snapshot_space_a_participation.parquet
+    --calibration-path ../OnChainGov/data/indicators/snapshot_space_a_participation.parquet
 ```
 
 Output artifacts (under `dao/simulation/DAO_<timestamp>/deliverables/`):

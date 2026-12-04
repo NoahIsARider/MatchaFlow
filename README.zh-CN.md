@@ -75,8 +75,8 @@
 
 ```bash
 # 克隆仓库
-git clone https://github.com/your-username/multi-agent-pm.git
-cd multi-agent-pm
+git clone https://github.com/NoahIsARider/MatchaFlow.git
+cd MatchaFlow
 
 # 创建虚拟环境
 python -m venv .venv
@@ -159,6 +159,15 @@ MatchaFlow 同时支持 **DAO 去中心化治理模拟**——三个 LLM 智能�
 
 **OnChainGov 校准：** 可通过 parquet 文件把 OnChainGov 实证指标（如 `snapshot_space_a_participation.parquet`）注入模拟——参与度低会降低成员参与意愿，集中度高会触发反集中设计（委托上限、二次方投票、防女巫）。用 `--no-calibration` 可跳过。
 
+安装可选 Parquet 依赖，并在启动模型前检查校准结果：
+
+```bash
+uv pip install -r requirements-calibration.txt
+python dao/dao_main.py --check-calibration \
+    --calibration-path ../OnChainGov/data/indicators/snapshot_space_a_participation.parquet
+```
+
+
 ```bash
 # 配置 LLM（环境变量，避免密钥入库）
 export LLM_BASE_URL=https://api-inference.modelscope.cn/v1
@@ -170,7 +179,7 @@ python3 dao/dao_main.py --proposal-idea "引入委托投票机制，提升社区
 
 # 接入 OnChainGov 实证指标校准
 python3 dao/dao_main.py --proposal-idea "引入委托投票机制" \
-    --calibration-path ../onchaingov/data/indicators/snapshot_space_a_participation.parquet
+    --calibration-path ../OnChainGov/data/indicators/snapshot_space_a_participation.parquet
 ```
 
 交付物（位于 `dao/simulation/DAO_<时间戳>/deliverables/`）：
