@@ -9,7 +9,6 @@
 <img src="https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white" alt="Python">
 <img src="https://img.shields.io/badge/LLM-兼容任意%20OpenAI%20API-10A37F?logo=openai&logoColor=white" alt="LLM">
 <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License">
-<img src="https://img.shields.io/badge/Tests-86%20passing-brightgreen" alt="Tests">
 
 </div>
 

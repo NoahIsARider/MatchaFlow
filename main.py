@@ -18,6 +18,8 @@ import sys
 import os
 from datetime import datetime
 import argparse
+import json
+from pathlib import Path
 
 # 添加当前目录到Python路径
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -50,7 +52,18 @@ def main():
         help='项目代号（可选，默认自动生成）'
     )
     
+    parser.add_argument('--crisis-scenario', type=Path, help='读取 JSON 并运行离线危机策略对照')
     args = parser.parse_args()
+    if args.crisis_scenario:
+        from workflow.crisis import compare_interventions
+
+        try:
+            scenario = json.loads(args.crisis_scenario.read_text(encoding='utf-8'))
+            result = compare_interventions(scenario)
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            parser.exit(1, f'危机场景无效：{error}\n')
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return
     
     # 生成或使用指定的项目代号
     project_code = args.project_code if args.project_code else generate_project_code()
