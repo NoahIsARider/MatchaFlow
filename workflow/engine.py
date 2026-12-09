@@ -145,9 +145,7 @@ class WorkflowEngine:
             print(f"{'='*60}\n")
             
         except Exception as e:
-            print(f"\n[错误] 工作流执行出错：{e}")
-            import traceback
-            traceback.print_exc()
+            raise RuntimeError(f"工作流执行出错：{e}") from e
     
     def phase_pre_initiation(self):
         """第一阶段：预启动"""
