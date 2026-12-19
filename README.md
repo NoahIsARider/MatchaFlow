@@ -10,7 +10,6 @@
 <img src="https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white" alt="Python">
 <img src="https://img.shields.io/badge/LLM-Any%20OpenAI%20API-10A37F?logo=openai&logoColor=white" alt="LLM">
 <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License">
-<img src="https://img.shields.io/badge/Tests-86%20passing-brightgreen" alt="Tests">
 
 </div>
 
@@ -298,3 +297,17 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full test report with detailed resu
 ## License
 
 MIT
+
+### Compare project crisis interventions offline
+
+```bash
+python main.py --crisis-scenario examples/crisis-scenario.json > crisis-report.json
+```
+
+The example applies a requirement change, budget cut, schedule delay, and team
+departure to the same WBS. The simulator compares maintaining commitments
+with deferring optional terminal work and prioritizing longer dependency
+chains. Its report includes the original and revised WBS schedules, critical
+paths, worker assignments, and budget and deadline overruns. Workers are
+modeled as interchangeable, and the listed shocks take effect before
+scheduling the remaining work. The command needs no API credentials.

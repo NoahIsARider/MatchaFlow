@@ -30,13 +30,17 @@ class LLMClient:
             模型的响应文本
         """
         try:
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=max_tokens
-            )
-            return response.choices[0].message.content
+            for _ in range(2):
+                response = self.client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens
+                )
+                content = response.choices[0].message.content if response.choices else None
+                if isinstance(content, str) and content.strip():
+                    return content
+            raise ValueError("模型连续返回空文本")
         except Exception as e:
             print(f"[LLM调用错误] {str(e)}")
             # 如果API调用失败，返回一个默认响应

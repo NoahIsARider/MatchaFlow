@@ -1,0 +1,17 @@
+{
+  "budget": 120,
+  "deadline": 12,
+  "workers": 2,
+  "tasks": [
+    {"id": "design", "days": 2, "cost": 20},
+    {"id": "core", "days": 4, "cost": 40, "dependencies": ["design"]},
+    {"id": "integration", "days": 2, "cost": 20, "dependencies": ["core"]},
+    {"id": "dashboard", "days": 3, "cost": 30, "dependencies": ["design"], "optional": true}
+  ],
+  "events": [
+    {"type": "scope_change", "task": {"id": "audit", "days": 2, "cost": 10, "dependencies": ["core"]}},
+    {"type": "budget_cut", "amount": 25},
+    {"type": "delay", "task_id": "core", "days": 2},
+    {"type": "team_exit", "count": 1}
+  ]
+}
